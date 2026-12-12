@@ -2,7 +2,7 @@
 const ROWS = 6;
 const COLS = 5;
 
-const START_DATE = Date.UTC(2026, 11, 11
+const START_DATE = Date.UTC(2026, 11, 11);
 );
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -342,4 +342,5 @@ practiceButton.addEventListener("click", () => {
 });
 
 updateModeDisplay();
+
 
