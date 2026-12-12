@@ -109,6 +109,8 @@ function submitGuess() {
 
     const result = evaluateGuess(guess);
 
+updateKeyboard(guess, result);
+
     for (let col = 0; col < COLS; col++) {
         const tile = document.getElementById(
             `tile-${currentRow}-${col}`
@@ -198,4 +200,39 @@ function evaluateGuess(guess) {
     }
 
     return result;
+}
+
+const colorPriority = {
+    absent: 1,
+    present: 2,
+    correct: 3
+};
+
+function updateKeyboard(guess, result) {
+    for (let i = 0; i < COLS; i++) {
+        const letter = guess[i];
+        const newStatus = result[i];
+
+        const button = keyboard.querySelector(
+            `[data-key="${letter}"]`
+        );
+
+        if (!button) {
+            continue;
+        }
+
+        const oldStatus = button.dataset.status;
+
+        const oldPriority = colorPriority[oldStatus] || 0;
+        const newPriority = colorPriority[newStatus];
+
+        if (newPriority > oldPriority) {
+            button.classList.remove(
+                "absent", "present", "correct"
+            );
+
+            button.classList.add(newStatus);
+            button.dataset.status = newStatus;
+        }
+    }
 }
