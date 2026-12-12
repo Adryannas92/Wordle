@@ -1,0 +1,27 @@
+
+const ANSWER_WORDS = [
+    "APPLE", "BEACH", "BRAIN", "BREAD", "BRICK",
+    "CHAIR", "CLOUD", "CRANE", "DANCE", "DREAM",
+    "EARTH", "FLAME", "FRUIT", "GHOST", "GRAPE",
+    "GREEN", "HEART", "HONEY", "HOUSE", "JUICE",
+    "LEMON", "LIGHT", "MANGO", "MONEY", "MOUSE",
+    "MUSIC", "NIGHT", "OCEAN", "PEACH", "PIANO",
+    "PLANT", "QUEEN", "RADIO", "RIVER", "SHARK",
+    "SHEEP", "SMILE", "SNAKE", "SPACE", "STONE",
+    "STORM", "SUGAR", "TABLE", "TIGER", "TOAST",
+    "TRAIN", "WATER", "WHALE", "WORLD", "ZEBRA"
+];
+
+const VALID_WORDS = new Set([
+    ...ANSWER_WORDS,
+    "ADIEU", "ALERT", "ALLEY", "ALONE", "ARISE",
+    "AUDIO", "BAKER", "BLACK", "BLAME", "BLINK",
+    "BLOOM", "BOATS", "CANDY", "CHARM", "CLEAN",
+    "CLEAR", "CLOSE", "COAST", "COUGH", "CROWN",
+    "FERRY", "FIRST", "FLOOR", "FRESH", "GLASS",
+    "GRASS", "GREAT", "GUESS", "HAPPY", "HORSE",
+    "LATER", "LEARN", "LUCKY", "MAPLE", "METAL",
+    "PAINT", "PARTY", "PLACE", "POINT", "POWER",
+    "ROAST", "ROUND", "SCORE", "SHARE", "SLATE",
+    "SOUND", "STAIR", "STARE", "STEAM", "SWEET"
+]);

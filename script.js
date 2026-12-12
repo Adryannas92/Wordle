@@ -1,7 +1,9 @@
 
 const ROWS = 6;
 const COLS = 5;
-const targetWord = "CRANE";
+const targetWord = ANSWER_WORDS[
+    Math.floor(Math.random() * ANSWER_WORDS.length)
+];
 let gameOver = false;
 
 const board = document.getElementById("board");
@@ -106,7 +108,10 @@ function submitGuess() {
 
         guess += tile.textContent;
     }
-
+if (!VALID_WORDS.has(guess)) {
+    message.textContent = "Not in word list!";
+    return;
+}
     const result = evaluateGuess(guess);
 
 updateKeyboard(guess, result);
