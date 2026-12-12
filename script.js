@@ -20,3 +20,117 @@ function createBoard() {
 }
 
 createBoard();
+
+const keyboard = document.getElementById("keyboard");
+
+const keyboardRows = [
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+    ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+    ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "BACKSPACE"]
+];
+
+function createKeyboard() {
+    keyboardRows.forEach(row => {
+        const rowElement = document.createElement("div");
+        rowElement.classList.add("keyboard-row");
+
+        row.forEach(key => {
+            const button = document.createElement("button");
+
+            button.classList.add("key");
+            button.textContent = key === "BACKSPACE" ? "⌫" : key;
+            button.dataset.key = key;
+
+            if (key === "ENTER" || key === "BACKSPACE") {
+                button.classList.add("wide-key");
+            }
+
+            rowElement.appendChild(button);
+        });
+
+        keyboard.appendChild(rowElement);
+    });
+}
+
+createKeyboard();
+let currentRow = 0;
+let currentCol = 0;
+
+const message = document.getElementById("message");
+function addLetter(letter) {
+    if (currentCol < COLS) {
+        const tile = document.getElementById(
+            `tile-${currentRow}-${currentCol}`
+        );
+
+        tile.textContent = letter;
+        tile.classList.add("filled");
+
+        currentCol++;
+        message.textContent = "";
+    }
+}
+function deleteLetter() {
+    if (currentCol > 0) {
+        currentCol--;
+
+        const tile = document.getElementById(
+            `tile-${currentRow}-${currentCol}`
+        );
+
+        tile.textContent = "";
+        tile.classList.remove("filled");
+
+        message.textContent = "";
+    }
+}
+function submitGuess() {
+    if (currentCol !== COLS) {
+        message.textContent = "Not enough letters!";
+        return;
+    }
+
+    let guess = "";
+
+    for (let col = 0; col < COLS; col++) {
+        const tile = document.getElementById(
+            `tile-${currentRow}-${col}`
+        );
+
+        guess += tile.textContent;
+    }
+
+    message.textContent = `Word entered: ${guess}`;
+}
+function handleKey(key) {
+    if (key === "ENTER") {
+        submitGuess();
+    } else if (key === "BACKSPACE") {
+        deleteLetter();
+    } else if (/^[A-Z]$/.test(key)) {
+        addLetter(key);
+    }
+}
+document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.altKey || event.metaKey) {
+        return;
+    }
+
+    const key = event.key.toUpperCase();
+
+    if (key === "ENTER" ||
+        key === "BACKSPACE" ||
+        /^[A-Z]$/.test(key)) {
+
+        event.preventDefault();
+        handleKey(key);
+    }
+});
+
+keyboard.addEventListener("click", event => {
+    const button = event.target.closest("button");
+
+    if (button) {
+        handleKey(button.dataset.key);
+    }
+});

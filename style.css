@@ -40,3 +40,52 @@ h1 {
     font-weight: bold;
     text-transform: uppercase;
 }
+
+#keyboard {
+    width: min(500px, 96vw);
+    margin: 20px auto;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.key {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    border: none;
+    border-radius: 4px;
+    background-color: #d3d6da;
+    color: #121213;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+}
+
+.wide-key {
+    flex: 1.5;
+    font-size: 12px;
+}
+
+.key:hover {
+    background-color: #b8bcc0;
+}
+
+.key:active {
+    transform: scale(0.95);
+}
+.tile.filled {
+    border-color: #878a8c;
+}
+
+#message {
+    min-height: 24px;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 15px auto;
+}
