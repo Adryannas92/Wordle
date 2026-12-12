@@ -1,6 +1,8 @@
 
 const ROWS = 6;
 const COLS = 5;
+const targetWord = "CRANE";
+let gameOver = false;
 
 const board = document.getElementById("board");
 
@@ -84,7 +86,12 @@ function deleteLetter() {
         message.textContent = "";
     }
 }
+
 function submitGuess() {
+    if (gameOver) {
+        return;
+    }
+
     if (currentCol !== COLS) {
         message.textContent = "Not enough letters!";
         return;
@@ -100,9 +107,38 @@ function submitGuess() {
         guess += tile.textContent;
     }
 
-    message.textContent = `Word entered: ${guess}`;
+    const result = evaluateGuess(guess);
+
+    for (let col = 0; col < COLS; col++) {
+        const tile = document.getElementById(
+            `tile-${currentRow}-${col}`
+        );
+
+        tile.classList.add(result[col]);
+    }
+
+    if (guess === targetWord) {
+        message.textContent = "Congratulations! You won!";
+        gameOver = true;
+        return;
+    }
+
+    currentRow++;
+    currentCol = 0;
+
+    if (currentRow === ROWS) {
+        message.textContent = `Game over! The word was ${targetWord}.`;
+        gameOver = true;
+    } else {
+        message.textContent = "";
+    }
 }
+
 function handleKey(key) {
+    if (gameOver) {
+        return;
+    }
+
     if (key === "ENTER") {
         submitGuess();
     } else if (key === "BACKSPACE") {
@@ -134,3 +170,32 @@ keyboard.addEventListener("click", event => {
         handleKey(button.dataset.key);
     }
 });
+
+function evaluateGuess(guess) {
+    const result = Array(COLS).fill("absent");
+    const remaining = targetWord.split("");
+
+    // First pass: correct letters
+    for (let i = 0; i < COLS; i++) {
+        if (guess[i] === targetWord[i]) {
+            result[i] = "correct";
+            remaining[i] = null;
+        }
+    }
+
+    // Second pass: misplaced letters
+    for (let i = 0; i < COLS; i++) {
+        if (result[i] === "correct") {
+            continue;
+        }
+
+        const index = remaining.indexOf(guess[i]);
+
+        if (index !== -1) {
+            result[i] = "present";
+            remaining[index] = null;
+        }
+    }
+
+    return result;
+}
