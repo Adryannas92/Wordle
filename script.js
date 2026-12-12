@@ -1,4 +1,4 @@
-
+﻿
 const ROWS = 6;
 const COLS = 5;
 
@@ -68,7 +68,7 @@ function createKeyboard() {
             const button = document.createElement("button");
 
             button.classList.add("key");
-            button.textContent = key === "BACKSPACE" ? "⌫" : key;
+            button.textContent = key === "BACKSPACE" ? "âŚ«" : key;
             button.dataset.key = key;
 
             if (key === "ENTER" || key === "BACKSPACE") {
@@ -342,3 +342,4 @@ practiceButton.addEventListener("click", () => {
 });
 
 updateModeDisplay();
+
