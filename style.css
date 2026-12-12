@@ -121,3 +121,38 @@ h1 {
     background-color: #787c7e;
     color: white;
 }
+
+#puzzle-number {
+    font-size: 15px;
+    font-weight: bold;
+    color: #787c7e;
+    margin: 10px 0;
+}
+
+#game-modes {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px auto;
+}
+
+.mode-button {
+    padding: 10px 24px;
+    border: 1px solid #d3d6da;
+    border-radius: 25px;
+    background-color: white;
+    color: #121213;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.mode-button.active {
+    background-color: #121213;
+    border-color: #121213;
+    color: white;
+}
+
+.mode-button:hover {
+    opacity: 0.8;
+}

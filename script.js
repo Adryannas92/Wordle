@@ -1,9 +1,34 @@
 
 const ROWS = 6;
 const COLS = 5;
-const targetWord = ANSWER_WORDS[
-    Math.floor(Math.random() * ANSWER_WORDS.length)
-];
+
+const START_DATE = Date.UTC(2026, 11, 12);
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function getDayIndex() {
+    const now = new Date();
+
+    const today = Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate()
+    );
+
+    return Math.max(
+        0,
+        Math.floor((today - START_DATE) / MS_PER_DAY)
+    );
+}
+
+function getDailyWord() {
+    const index = getDayIndex() % ANSWER_WORDS.length;
+
+    return ANSWER_WORDS[index];
+}
+
+let targetWord = getDailyWord();
+let gameMode = "daily";
+
 let gameOver = false;
 
 const board = document.getElementById("board");
@@ -241,3 +266,78 @@ function updateKeyboard(guess, result) {
         }
     }
 }
+
+function resetGame() {
+    currentRow = 0;
+    currentCol = 0;
+    gameOver = false;
+
+    message.textContent = "";
+
+    document.querySelectorAll(".tile").forEach(tile => {
+        tile.textContent = "";
+
+        tile.classList.remove(
+            "filled",
+            "correct",
+            "present",
+            "absent"
+        );
+    });
+
+    document.querySelectorAll(".key").forEach(button => {
+        button.classList.remove(
+            "correct",
+            "present",
+            "absent"
+        );
+
+        delete button.dataset.status;
+    });
+}
+
+const dailyButton = document.getElementById("daily-mode");
+const practiceButton = document.getElementById("practice-mode");
+const puzzleNumber = document.getElementById("puzzle-number");
+
+function updateModeDisplay() {
+    dailyButton.classList.toggle(
+        "active", gameMode === "daily"
+    );
+
+    practiceButton.classList.toggle(
+        "active", gameMode === "practice"
+    );
+
+    if (gameMode === "daily") {
+        puzzleNumber.textContent =
+            `Daily Wordle #${getDayIndex() + 1}`;
+    } else {
+        puzzleNumber.textContent = "Practice Mode";
+    }
+}
+
+dailyButton.addEventListener("click", () => {
+    if (gameMode === "daily") {
+        return;
+    }
+
+    gameMode = "daily";
+    targetWord = getDailyWord();
+
+    resetGame();
+    updateModeDisplay();
+});
+
+practiceButton.addEventListener("click", () => {
+    gameMode = "practice";
+
+    targetWord = ANSWER_WORDS[
+        Math.floor(Math.random() * ANSWER_WORDS.length)
+    ];
+
+    resetGame();
+    updateModeDisplay();
+});
+
+updateModeDisplay();
