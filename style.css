@@ -1,0 +1,42 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #ffffff;
+    color: #121213;
+    margin: 0;
+    text-align: center;
+}
+
+header {
+    border-bottom: 1px solid #d3d6da;
+    padding: 15px;
+}
+
+h1 {
+    font-size: 36px;
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    width: min(330px, 90vw);
+    margin: 30px auto;
+}
+
+.tile {
+    aspect-ratio: 1;
+    border: 2px solid #d3d6da;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
