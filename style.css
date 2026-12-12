@@ -156,3 +156,13 @@ h1 {
 .mode-button:hover {
     opacity: 0.8;
 }
+
+/* Prevent accidental double-tap zoom on game buttons */
+.key,
+.mode-button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
