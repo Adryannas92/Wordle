@@ -1,56 +1,48 @@
-﻿
-const ROWS = 6;
+﻿const ROWS = 6;
 const COLS = 5;
 
 const START_DATE = Date.UTC(2026, 11, 11);
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const STATS_KEY = "wordleDailyStats";
 
 function getDayIndex() {
     const now = new Date();
-
     const today = Date.UTC(
         now.getUTCFullYear(),
         now.getUTCMonth(),
         now.getUTCDate()
     );
 
-    return Math.max(
-        0,
-        Math.floor((today - START_DATE) / MS_PER_DAY)
-    );
+    return Math.max(0, Math.floor((today - START_DATE) / MS_PER_DAY));
 }
 
 function getDailyWord() {
-    const index = getDayIndex() % ANSWER_WORDS.length;
-
-    return ANSWER_WORDS[index];
+    return ANSWER_WORDS[getDayIndex() % ANSWER_WORDS.length];
 }
 
 let targetWord = getDailyWord();
 let gameMode = "daily";
-
 let gameOver = false;
 
 const board = document.getElementById("board");
+const keyboard = document.getElementById("keyboard");
+const message = document.getElementById("message");
+
+let currentRow = 0;
+let currentCol = 0;
 
 function createBoard() {
     for (let row = 0; row < ROWS; row++) {
         for (let col = 0; col < COLS; col++) {
-
             const tile = document.createElement("div");
-
             tile.classList.add("tile");
-
             tile.id = `tile-${row}-${col}`;
-
             board.appendChild(tile);
         }
     }
 }
 
 createBoard();
-
-const keyboard = document.getElementById("keyboard");
 
 const keyboardRows = [
     ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -65,9 +57,8 @@ function createKeyboard() {
 
         row.forEach(key => {
             const button = document.createElement("button");
-
             button.classList.add("key");
-            button.textContent = key === "BACKSPACE" ? "âŚ«" : key;
+            button.textContent = key === "BACKSPACE" ? "⌫" : key;
             button.dataset.key = key;
 
             if (key === "ENTER" || key === "BACKSPACE") {
@@ -82,42 +73,32 @@ function createKeyboard() {
 }
 
 createKeyboard();
-let currentRow = 0;
-let currentCol = 0;
 
-const message = document.getElementById("message");
 function addLetter(letter) {
-    if (currentCol < COLS) {
-        const tile = document.getElementById(
-            `tile-${currentRow}-${currentCol}`
-        );
+    if (gameOver || currentCol >= COLS) return;
 
-        tile.textContent = letter;
-        tile.classList.add("filled");
+    const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+    tile.textContent = letter;
+    tile.classList.add("filled");
 
-        currentCol++;
-        message.textContent = "";
-    }
+    currentCol++;
+    message.textContent = "";
 }
+
 function deleteLetter() {
-    if (currentCol > 0) {
-        currentCol--;
+    if (gameOver || currentCol <= 0) return;
 
-        const tile = document.getElementById(
-            `tile-${currentRow}-${currentCol}`
-        );
+    currentCol--;
 
-        tile.textContent = "";
-        tile.classList.remove("filled");
+    const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+    tile.textContent = "";
+    tile.classList.remove("filled");
 
-        message.textContent = "";
-    }
+    message.textContent = "";
 }
 
 function submitGuess() {
-    if (gameOver) {
-        return;
-    }
+    if (gameOver) return;
 
     if (currentCol !== COLS) {
         message.textContent = "Not enough letters!";
@@ -127,31 +108,27 @@ function submitGuess() {
     let guess = "";
 
     for (let col = 0; col < COLS; col++) {
-        const tile = document.getElementById(
-            `tile-${currentRow}-${col}`
-        );
-
+        const tile = document.getElementById(`tile-${currentRow}-${col}`);
         guess += tile.textContent;
     }
-if (!VALID_WORDS.has(guess)) {
-    message.textContent = "Not in word list!";
-    return;
-}
-    const result = evaluateGuess(guess);
 
-updateKeyboard(guess, result);
+    if (!VALID_WORDS.has(guess)) {
+        message.textContent = "Not in word list!";
+        return;
+    }
+
+    const result = evaluateGuess(guess);
+    updateKeyboard(guess, result);
 
     for (let col = 0; col < COLS; col++) {
-        const tile = document.getElementById(
-            `tile-${currentRow}-${col}`
-        );
-
+        const tile = document.getElementById(`tile-${currentRow}-${col}`);
         tile.classList.add(result[col]);
     }
 
     if (guess === targetWord) {
         message.textContent = "Congratulations! You won!";
         gameOver = true;
+        recordDailyResult(true, currentRow + 1);
         return;
     }
 
@@ -161,15 +138,14 @@ updateKeyboard(guess, result);
     if (currentRow === ROWS) {
         message.textContent = `Game over! The word was ${targetWord}.`;
         gameOver = true;
+        recordDailyResult(false, 0);
     } else {
         message.textContent = "";
     }
 }
 
 function handleKey(key) {
-    if (gameOver) {
-        return;
-    }
+    if (gameOver) return;
 
     if (key === "ENTER") {
         submitGuess();
@@ -179,17 +155,13 @@ function handleKey(key) {
         addLetter(key);
     }
 }
+
 document.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.altKey || event.metaKey) {
-        return;
-    }
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
 
     const key = event.key.toUpperCase();
 
-    if (key === "ENTER" ||
-        key === "BACKSPACE" ||
-        /^[A-Z]$/.test(key)) {
-
+    if (key === "ENTER" || key === "BACKSPACE" || /^[A-Z]$/.test(key)) {
         event.preventDefault();
         handleKey(key);
     }
@@ -207,7 +179,6 @@ function evaluateGuess(guess) {
     const result = Array(COLS).fill("absent");
     const remaining = targetWord.split("");
 
-    // First pass: correct letters
     for (let i = 0; i < COLS; i++) {
         if (guess[i] === targetWord[i]) {
             result[i] = "correct";
@@ -215,11 +186,8 @@ function evaluateGuess(guess) {
         }
     }
 
-    // Second pass: misplaced letters
     for (let i = 0; i < COLS; i++) {
-        if (result[i] === "correct") {
-            continue;
-        }
+        if (result[i] === "correct") continue;
 
         const index = remaining.indexOf(guess[i]);
 
@@ -243,24 +211,15 @@ function updateKeyboard(guess, result) {
         const letter = guess[i];
         const newStatus = result[i];
 
-        const button = keyboard.querySelector(
-            `[data-key="${letter}"]`
-        );
-
-        if (!button) {
-            continue;
-        }
+        const button = keyboard.querySelector(`[data-key="${letter}"]`);
+        if (!button) continue;
 
         const oldStatus = button.dataset.status;
-
         const oldPriority = colorPriority[oldStatus] || 0;
         const newPriority = colorPriority[newStatus];
 
         if (newPriority > oldPriority) {
-            button.classList.remove(
-                "absent", "present", "correct"
-            );
-
+            button.classList.remove("absent", "present", "correct");
             button.classList.add(newStatus);
             button.dataset.status = newStatus;
         }
@@ -271,56 +230,160 @@ function resetGame() {
     currentRow = 0;
     currentCol = 0;
     gameOver = false;
-
     message.textContent = "";
 
     document.querySelectorAll(".tile").forEach(tile => {
         tile.textContent = "";
-
-        tile.classList.remove(
-            "filled",
-            "correct",
-            "present",
-            "absent"
-        );
+        tile.classList.remove("filled", "correct", "present", "absent");
     });
 
     document.querySelectorAll(".key").forEach(button => {
-        button.classList.remove(
-            "correct",
-            "present",
-            "absent"
-        );
-
+        button.classList.remove("correct", "present", "absent");
         delete button.dataset.status;
     });
 }
+
+// DAILY STATISTICS
+
+function createEmptyStats() {
+    return {
+        played: 0,
+        wins: 0,
+        currentStreak: 0,
+        maxStreak: 0,
+        lastPlayedDay: null,
+        guessDistribution: [0, 0, 0, 0, 0, 0]
+    };
+}
+
+function loadStats() {
+    try {
+        const savedStats = localStorage.getItem(STATS_KEY);
+
+        if (!savedStats) return createEmptyStats();
+
+        const parsedStats = JSON.parse(savedStats);
+
+        if (
+            typeof parsedStats.played !== "number" ||
+            typeof parsedStats.wins !== "number" ||
+            !Array.isArray(parsedStats.guessDistribution) ||
+            parsedStats.guessDistribution.length !== 6
+        ) {
+            return createEmptyStats();
+        }
+
+        return parsedStats;
+    } catch (error) {
+        console.error("Could not load statistics:", error);
+        return createEmptyStats();
+    }
+}
+
+let dailyStats = loadStats();
+
+function saveStats() {
+    try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(dailyStats));
+    } catch (error) {
+        console.error("Could not save statistics:", error);
+        message.textContent = "Statistics could not be saved in this browser.";
+    }
+}
+
+function recordDailyResult(won, attempts) {
+    if (gameMode !== "daily") return;
+
+    const today = getDayIndex();
+
+    if (dailyStats.lastPlayedDay === today) return;
+
+    dailyStats.played++;
+
+    if (won) {
+        dailyStats.wins++;
+        dailyStats.guessDistribution[attempts - 1]++;
+
+        if (dailyStats.lastPlayedDay === today - 1) {
+            dailyStats.currentStreak++;
+        } else {
+            dailyStats.currentStreak = 1;
+        }
+
+        dailyStats.maxStreak = Math.max(
+            dailyStats.maxStreak,
+            dailyStats.currentStreak
+        );
+    } else {
+        dailyStats.currentStreak = 0;
+    }
+
+    dailyStats.lastPlayedDay = today;
+
+    saveStats();
+    renderStats();
+}
+
+function renderStats() {
+    document.getElementById("played-stat").textContent = dailyStats.played;
+
+    const winPercentage = dailyStats.played === 0
+        ? 0
+        : Math.round((dailyStats.wins / dailyStats.played) * 100);
+
+    document.getElementById("win-stat").textContent = `${winPercentage}%`;
+    document.getElementById("streak-stat").textContent = dailyStats.currentStreak;
+    document.getElementById("max-streak-stat").textContent = dailyStats.maxStreak;
+
+    const distribution = document.getElementById("guess-distribution");
+    distribution.innerHTML = "";
+
+    const highestCount = Math.max(1, ...dailyStats.guessDistribution);
+
+    dailyStats.guessDistribution.forEach((count, index) => {
+        const row = document.createElement("div");
+        row.classList.add("distribution-row");
+
+        const number = document.createElement("span");
+        number.textContent = index + 1;
+
+        const bar = document.createElement("div");
+        bar.classList.add("distribution-bar");
+
+        const value = document.createElement("span");
+        value.textContent = count;
+
+        bar.style.width = `${Math.max(
+            count === 0 ? 0 : 8,
+            (count / highestCount) * 100
+        )}%`;
+
+        bar.appendChild(value);
+        row.appendChild(number);
+        row.appendChild(bar);
+        distribution.appendChild(row);
+    });
+}
+
+// GAME MODES
 
 const dailyButton = document.getElementById("daily-mode");
 const practiceButton = document.getElementById("practice-mode");
 const puzzleNumber = document.getElementById("puzzle-number");
 
 function updateModeDisplay() {
-    dailyButton.classList.toggle(
-        "active", gameMode === "daily"
-    );
-
-    practiceButton.classList.toggle(
-        "active", gameMode === "practice"
-    );
+    dailyButton.classList.toggle("active", gameMode === "daily");
+    practiceButton.classList.toggle("active", gameMode === "practice");
 
     if (gameMode === "daily") {
-        puzzleNumber.textContent =
-            `Daily Wordle #${getDayIndex() + 1}`;
+        puzzleNumber.textContent = `Daily Wordle #${getDayIndex() + 1}`;
     } else {
         puzzleNumber.textContent = "Practice Mode";
     }
 }
 
 dailyButton.addEventListener("click", () => {
-    if (gameMode === "daily") {
-        return;
-    }
+    if (gameMode === "daily") return;
 
     gameMode = "daily";
     targetWord = getDailyWord();
@@ -340,7 +403,22 @@ practiceButton.addEventListener("click", () => {
     updateModeDisplay();
 });
 
+// STATISTICS BUTTON
+
+const statsButton = document.getElementById("stats-button");
+const statsPanel = document.getElementById("stats-panel");
+
+statsButton.addEventListener("click", () => {
+    const isHidden = statsPanel.hidden;
+    statsPanel.hidden = !isHidden;
+
+    if (isHidden) {
+        renderStats();
+        statsButton.textContent = "Close Statistics";
+    } else {
+        statsButton.textContent = "Statistics";
+    }
+});
+
+renderStats();
 updateModeDisplay();
-
-
-

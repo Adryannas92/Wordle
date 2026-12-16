@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -14,26 +13,36 @@
         <p>Guess the word in six tries!</p>
         <p id="puzzle-number"></p>
 
-<div id="game-modes">
-    <button id="daily-mode" class="mode-button active">
-        Daily
-    </button>
+        <div id="game-modes">
+            <button id="daily-mode" class="mode-button active">Daily</button>
+            <button id="practice-mode" class="mode-button">Practice</button>
+        </div>
 
-    <button id="practice-mode" class="mode-button">
-        Practice
-    </button>
-</div>
+        <button id="stats-button" class="stats-button">Statistics</button>
     </header>
 
     <main>
         <div id="board"></div>
         <div id="keyboard"></div>
         <p id="message"></p>
+
+        <section id="stats-panel" hidden>
+            <h2>Statistics</h2>
+
+            <div class="stats-grid">
+                <div><strong id="played-stat">0</strong><span>Played</span></div>
+                <div><strong id="win-stat">0%</strong><span>Win %</span></div>
+                <div><strong id="streak-stat">0</strong><span>Current streak</span></div>
+                <div><strong id="max-streak-stat">0</strong><span>Max streak</span></div>
+            </div>
+
+            <h3>Guess Distribution</h3>
+            <div id="guess-distribution"></div>
+        </section>
     </main>
 
     <script src="words.js?v=10"></script>
-<script src="script.js?v=10"></script>
+    <script src="script.js?v=10"></script>
 
 </body>
 </html>
-
