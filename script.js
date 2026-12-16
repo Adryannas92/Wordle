@@ -129,6 +129,7 @@ function submitGuess() {
         message.textContent = "Congratulations! You won!";
         gameOver = true;
         recordDailyResult(true, currentRow + 1);
+        showResult(true, currentRow + 1);
         return;
     }
 
@@ -139,6 +140,7 @@ function submitGuess() {
         message.textContent = `Game over! The word was ${targetWord}.`;
         gameOver = true;
         recordDailyResult(false, 0);
+        showResult(false, 0);
     } else {
         message.textContent = "";
     }
@@ -422,3 +424,106 @@ statsButton.addEventListener("click", () => {
 
 renderStats();
 updateModeDisplay();
+
+// RESULT SCREEN AND SHARING
+
+function showResult(won, attempts) {
+    const panel = document.getElementById("result-panel");
+    const title = document.getElementById("result-title");
+    const word = document.getElementById("result-word");
+    const attemptText = document.getElementById("result-attempts");
+
+    title.textContent = won ? "You won!" : "Game Over!";
+    word.textContent = `The word was: ${targetWord}`;
+
+    attemptText.textContent = won
+        ? `Solved in ${attempts} of ${ROWS} attempts`
+        : `You used all ${ROWS} attempts`;
+
+    panel.hidden = false;
+
+    createShareGrid();
+
+    document.getElementById("share-message").textContent = "";
+}
+
+function createShareGrid() {
+    const shareGrid = document.getElementById("share-grid");
+    shareGrid.innerHTML = "";
+
+    const completedRows = currentRow + (gameOver && currentRow < ROWS ? 1 : 0);
+
+    for (let row = 0; row < Math.min(completedRows, ROWS); row++) {
+        for (let col = 0; col < COLS; col++) {
+            const tile = document.getElementById(`tile-${row}-${col}`);
+
+            let emoji = "⬛";
+
+            if (tile.classList.contains("correct")) {
+                emoji = "🟩";
+            } else if (tile.classList.contains("present")) {
+                emoji = "🟨";
+            }
+
+            const square = document.createElement("span");
+            square.textContent = emoji;
+            shareGrid.appendChild(square);
+        }
+
+        const lineBreak = document.createElement("br");
+        shareGrid.appendChild(lineBreak);
+    }
+}
+
+function createShareText() {
+    const won = message.textContent.includes("Congratulations");
+    const attempts = won ? currentRow + 1 : "X";
+
+    const heading = gameMode === "daily"
+        ? `Wordle #${getDayIndex() + 1}`
+        : "Wordle Practice";
+
+    let result = `${heading} ${attempts}/${ROWS}\n\n`;
+
+    const completedRows = won ? currentRow + 1 : ROWS;
+
+    for (let row = 0; row < completedRows; row++) {
+        for (let col = 0; col < COLS; col++) {
+            const tile = document.getElementById(`tile-${row}-${col}`);
+
+            if (tile.classList.contains("correct")) {
+                result += "🟩";
+            } else if (tile.classList.contains("present")) {
+                result += "🟨";
+            } else {
+                result += "⬛";
+            }
+        }
+
+        result += "\n";
+    }
+
+    return result;
+}
+
+document.getElementById("share-button").addEventListener("click", async () => {
+    const shareText = createShareText();
+    const shareMessage = document.getElementById("share-message");
+
+    try {
+        await navigator.clipboard.writeText(shareText);
+        shareMessage.textContent = "Result copied! You can share it now.";
+    } catch (error) {
+        const textArea = document.createElement("textarea");
+        textArea.value = shareText;
+        document.body.appendChild(textArea);
+        textArea.select();
+
+        const copied = document.execCommand("copy");
+        textArea.remove();
+
+        shareMessage.textContent = copied
+            ? "Result copied! You can share it now."
+            : "Could not copy the result. Please try again.";
+    }
+});

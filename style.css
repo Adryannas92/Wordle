@@ -273,3 +273,64 @@ h1 {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* RESULT SCREEN */
+
+#result-panel {
+    max-width: 420px;
+    margin: 25px auto;
+    padding: 22px;
+    border: 1px solid #3a3a3c;
+    border-radius: 8px;
+    background: #1a1a1b;
+    color: white;
+    text-align: center;
+}
+
+#result-panel[hidden] {
+    display: none;
+}
+
+#result-title {
+    margin-top: 0;
+    font-size: 28px;
+}
+
+#result-word {
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+#result-attempts {
+    color: #bdbdbd;
+    margin-bottom: 20px;
+}
+
+#share-grid {
+    font-size: 25px;
+    line-height: 1.6;
+    margin: 20px 0;
+}
+
+#share-button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    background: #538d4e;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#share-button:hover {
+    background: #6aaa64;
+}
+
+#share-message {
+    min-height: 20px;
+    color: #6aaa64;
+    font-size: 13px;
+}
+
